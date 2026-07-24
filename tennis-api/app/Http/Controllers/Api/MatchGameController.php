@@ -24,7 +24,9 @@ class MatchGameController extends Controller
             'tactical_notes' => 'nullable|string',
         ]);
 
-        return MatchGame::create($validated);
+        $match = MatchGame::create($validated);
+
+        return $match->load(['playerOne', 'playerTwo', 'winner']);
     }
 
     public function show(string $id)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import PlayerList from './components/PlayerList'
 import MatchList from './components/MatchList'
+import NewMatchForm from './components/NewMatchForm'
 
 function App() {
   const [players, setPlayers] = useState([])
@@ -18,9 +19,14 @@ function App() {
       .catch((error) => console.error('Errore matches:', error))
   }, [])
 
+  function handleMatchCreated(newMatch) {
+    setMatches((prevMatches) => [newMatch, ...prevMatches])
+  }
+
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-8">
       <PlayerList players={players} />
+      <NewMatchForm players={players} onMatchCreated={handleMatchCreated} />
       <MatchList matches={matches} />
     </div>
   )

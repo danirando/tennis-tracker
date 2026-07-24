@@ -20,14 +20,22 @@ class PlayerController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
+    ]);
 
-        return Player::create($validated);
+    $photoPath = null;
+    if ($request->hasFile('photo')) {
+        $photoPath = $request->file('photo')->store('players', 'public');
     }
 
+    return Player::create([
+        'name' => $validated['name'],
+        'photo_path' => $photoPath,
+    ]);
+}
     /**
      * Display the specified resource.
      */
