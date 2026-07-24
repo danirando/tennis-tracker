@@ -20,22 +20,22 @@ class PlayerController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
-    ]);
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
+        ]);
 
-    $photoPath = null;
-    if ($request->hasFile('photo')) {
-        $photoPath = $request->file('photo')->store('players', 'public');
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('players', 'public');
+        }
+
+        return Player::create([
+            'name' => $validated['name'],
+            'photo_path' => $photoPath,
+        ]);
     }
-
-    return Player::create([
-        'name' => $validated['name'],
-        'photo_path' => $photoPath,
-    ]);
-}
     /**
      * Display the specified resource.
      */
@@ -50,9 +50,18 @@ class PlayerController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
         ]);
 
-        $player->update($validated);
+        $photoPath = $player->photo_path;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('players', 'public');
+        }
+
+        $player->update([
+            'name' => $validated['name'],
+            'photo_path' => $photoPath,
+        ]);
 
         return $player;
     }

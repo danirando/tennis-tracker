@@ -1,23 +1,23 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 function NewMatchForm({ players, onMatchCreated }) {
-  const [playerOneId, setPlayerOneId] = useState('')
-  const [playerTwoId, setPlayerTwoId] = useState('')
-  const [matchDate, setMatchDate] = useState('')
-  const [score, setScore] = useState('')
-  const [winnerId, setWinnerId] = useState('')
-  const [tacticalNotes, setTacticalNotes] = useState('')
-  const [error, setError] = useState(null)
+  const [playerOneId, setPlayerOneId] = useState("");
+  const [playerTwoId, setPlayerTwoId] = useState("");
+  const [matchDate, setMatchDate] = useState("");
+  const [score, setScore] = useState("");
+  const [winnerId, setWinnerId] = useState("");
+  const [tacticalNotes, setTacticalNotes] = useState("");
+  const [error, setError] = useState(null);
 
   function handleSubmit(event) {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
-    fetch('http://127.0.0.1:8000/api/match-games', {
-      method: 'POST',
+    fetch("http://127.0.0.1:8000/api/match-games", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify({
         player_one_id: playerOneId,
@@ -30,20 +30,20 @@ function NewMatchForm({ players, onMatchCreated }) {
     })
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Errore nella creazione della partita')
+          throw new Error("Errore nella creazione della partita");
         }
-        return response.json()
+        return response.json();
       })
       .then((newMatch) => {
-        onMatchCreated(newMatch)
-        setPlayerOneId('')
-        setPlayerTwoId('')
-        setMatchDate('')
-        setScore('')
-        setWinnerId('')
-        setTacticalNotes('')
+        onMatchCreated(newMatch);
+        setPlayerOneId("");
+        setPlayerTwoId("");
+        setMatchDate("");
+        setScore("");
+        setWinnerId("");
+        setTacticalNotes("");
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err.message));
   }
 
   return (
@@ -53,37 +53,63 @@ function NewMatchForm({ players, onMatchCreated }) {
       {error && <div className="text-red-600 text-sm">{error}</div>}
 
       <div>
-        <label className="block text-sm font-medium">Giocatore 1</label>
-        <select
-          value={playerOneId}
-          onChange={(e) => setPlayerOneId(e.target.value)}
-          required
-          className="border rounded p-1 w-full"
-        >
-          <option value="">-- Seleziona --</option>
+        <label className="block text-sm font-medium mb-1">Giocatore 1</label>
+        <div className="flex gap-3">
           {players.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
+            <button
+              type="button"
+              key={p.id}
+              onClick={() => setPlayerOneId(p.id)}
+              className={`flex flex-col items-center text-sm rounded p-1 ${
+                String(playerOneId) === String(p.id)
+                  ? "ring-2 ring-blue-600"
+                  : ""
+              }`}>
+              {p.photo_url ? (
+                <img
+                  src={p.photo_url}
+                  alt={p.name}
+                  className="w-12 h-12 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                  {p.name.charAt(0)}
+                </div>
+              )}
+              <span>{p.name}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Giocatore 2</label>
-        <select
-          value={playerTwoId}
-          onChange={(e) => setPlayerTwoId(e.target.value)}
-          required
-          className="border rounded p-1 w-full"
-        >
-          <option value="">-- Seleziona --</option>
+        <label className="block text-sm font-medium mb-1">Giocatore 2</label>
+        <div className="flex gap-3">
           {players.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
+            <button
+              type="button"
+              key={p.id}
+              onClick={() => setPlayerTwoId(p.id)}
+              className={`flex flex-col items-center text-sm rounded p-1 ${
+                String(playerTwoId) === String(p.id)
+                  ? "ring-2 ring-blue-600"
+                  : ""
+              }`}>
+              {p.photo_url ? (
+                <img
+                  src={p.photo_url}
+                  alt={p.name}
+                  className="w-12 h-12 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                  {p.name.charAt(0)}
+                </div>
+              )}
+              <span>{p.name}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
       <div>
@@ -113,8 +139,7 @@ function NewMatchForm({ players, onMatchCreated }) {
         <select
           value={winnerId}
           onChange={(e) => setWinnerId(e.target.value)}
-          className="border rounded p-1 w-full"
-        >
+          className="border rounded p-1 w-full">
           <option value="">-- Nessuno --</option>
           {players.map((p) => (
             <option key={p.id} value={p.id}>
@@ -135,12 +160,11 @@ function NewMatchForm({ players, onMatchCreated }) {
 
       <button
         type="submit"
-        className="bg-blue-600 text-white px-4 py-2 rounded"
-      >
+        className="bg-blue-600 text-white px-4 py-2 rounded">
         Salva partita
       </button>
     </form>
-  )
+  );
 }
 
-export default NewMatchForm
+export default NewMatchForm;

@@ -1,0 +1,76 @@
+import { useState } from "react";
+
+function NewPlayerForm({ onPlayerCreated }) {
+  const [name, setName] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [error, setError] = useState(null);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setError(null);
+
+    const formData = new FormData();
+    formData.append("name", name);
+    if (photo) {
+      formData.append("photo", photo);
+    }
+
+    fetch("http://127.0.0.1:8000/api/players", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+      },
+      body: formData,
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Errore nella creazione del giocatore");
+        }
+        return response.json();
+      })
+      .then((newPlayer) => {
+        onPlayerCreated(newPlayer);
+        setName("");
+        setPhoto(null);
+        event.target.reset();
+      })
+      .catch((err) => setError(err.message));
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3 border rounded p-4">
+      <h2 className="text-xl font-semibold">Aggiungi giocatore</h2>
+
+      {error && <div className="text-red-600 text-sm">{error}</div>}
+
+      <div>
+        <label className="block text-sm font-medium">Nome</label>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          className="border rounded p-1 w-full"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium">Foto</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setPhoto(e.target.files[0])}
+          className="w-full"
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="bg-blue-600 text-white px-4 py-2 rounded">
+        Aggiungi
+      </button>
+    </form>
+  );
+}
+
+export default NewPlayerForm;
