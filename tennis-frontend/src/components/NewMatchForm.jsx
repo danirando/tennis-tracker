@@ -1,20 +1,58 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import ScorePicker from "./ScorePicker";
 
-function NewMatchForm({ players, onMatchCreated }) {
+function NewMatchForm({
+  players,
+  onMatchCreated,
+  editingMatch,
+  onMatchUpdated,
+}) {
   const [playerOneId, setPlayerOneId] = useState("");
   const [playerTwoId, setPlayerTwoId] = useState("");
   const [matchDate, setMatchDate] = useState("");
   const [score, setScore] = useState("");
-  const [winnerId, setWinnerId] = useState("");
   const [tacticalNotes, setTacticalNotes] = useState("");
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (editingMatch) {
+      setPlayerOneId(editingMatch.player_one_id);
+      setPlayerTwoId(editingMatch.player_two_id);
+      setMatchDate(editingMatch.match_date);
+      setScore(editingMatch.score || "");
+      setTacticalNotes(editingMatch.tactical_notes || "");
+    }
+  }, [editingMatch]);
+
+  function calculateWinner(scoreString, p1Id, p2Id) {
+    if (!scoreString) return null;
+    const sets = scoreString.split(", ").map((s) => s.split("-").map(Number));
+    let p1Sets = 0;
+    let p2Sets = 0;
+    sets.forEach(([a, b]) => {
+      if (a > b) p1Sets++;
+      else p2Sets++;
+    });
+    if (p1Sets === p2Sets) return null;
+    return p1Sets > p2Sets ? p1Id : p2Id;
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
     setError(null);
 
-    fetch("http://127.0.0.1:8000/api/match-games", {
-      method: "POST",
+    if (String(playerOneId) === String(playerTwoId)) {
+      setError("Giocatore 1 e Giocatore 2 devono essere diversi");
+      return;
+    }
+
+    const isEditing = Boolean(editingMatch);
+    const url = isEditing
+      ? `http://127.0.0.1:8000/api/match-games/${editingMatch.id}`
+      : "http://127.0.0.1:8000/api/match-games";
+
+    fetch(url, {
+      method: isEditing ? "PUT" : "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -24,23 +62,25 @@ function NewMatchForm({ players, onMatchCreated }) {
         player_two_id: playerTwoId,
         match_date: matchDate,
         score: score || null,
-        winner_id: winnerId || null,
+        winner_id: calculateWinner(score, playerOneId, playerTwoId),
         tactical_notes: tacticalNotes || null,
       }),
     })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Errore nella creazione della partita");
-        }
+        if (!response.ok)
+          throw new Error("Errore nel salvataggio della partita");
         return response.json();
       })
-      .then((newMatch) => {
-        onMatchCreated(newMatch);
+      .then((match) => {
+        if (isEditing) {
+          onMatchUpdated(match);
+        } else {
+          onMatchCreated(match);
+        }
         setPlayerOneId("");
         setPlayerTwoId("");
         setMatchDate("");
         setScore("");
-        setWinnerId("");
         setTacticalNotes("");
       })
       .catch((err) => setError(err.message));
@@ -48,7 +88,9 @@ function NewMatchForm({ players, onMatchCreated }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 border rounded p-4">
-      <h2 className="text-xl font-semibold">Nuova partita</h2>
+      <h2 className="text-xl font-semibold">
+        {editingMatch ? "Modifica partita" : "Nuova partita"}
+      </h2>
 
       {error && <div className="text-red-600 text-sm">{error}</div>}
 
@@ -124,29 +166,8 @@ function NewMatchForm({ players, onMatchCreated }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Punteggio</label>
-        <input
-          type="text"
-          value={score}
-          onChange={(e) => setScore(e.target.value)}
-          placeholder="es. 6-4, 3-6, 7-5"
-          className="border rounded p-1 w-full"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">Vincitore</label>
-        <select
-          value={winnerId}
-          onChange={(e) => setWinnerId(e.target.value)}
-          className="border rounded p-1 w-full">
-          <option value="">-- Nessuno --</option>
-          {players.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <label className="block text-sm font-medium mb-1">Punteggio</label>
+        <ScorePicker value={score} onChange={setScore} />
       </div>
 
       <div>
@@ -161,7 +182,7 @@ function NewMatchForm({ players, onMatchCreated }) {
       <button
         type="submit"
         className="bg-blue-600 text-white px-4 py-2 rounded">
-        Salva partita
+        {editingMatch ? "Salva modifiche" : "Salva partita"}
       </button>
     </form>
   );

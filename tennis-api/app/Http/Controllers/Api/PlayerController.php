@@ -69,6 +69,12 @@ class PlayerController extends Controller
     public function destroy(string $id)
     {
         $player = Player::findOrFail($id);
+
+        $hasMatches = $player->matchesAsPlayerOne()->exists() || $player->matchesAsPlayerTwo()->exists();
+        if ($hasMatches) {
+            return response()->json(['message' => 'Impossibile eliminare: il giocatore ha partite registrate.'], 422);
+        }
+
         $player->delete();
 
         return response()->json(null, 204);

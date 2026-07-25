@@ -1,4 +1,4 @@
-function MatchList({ matches }) {
+function MatchList({ matches, onEdit, onDelete }) {
   return (
     <div>
       <h2 className="text-xl font-semibold mb-2">Partite</h2>
@@ -22,11 +22,23 @@ function MatchList({ matches }) {
                 {match.tactical_notes}
               </div>
             )}
+            <div className="flex gap-3 mt-2">
+              <button
+                onClick={() => onEdit(match)}
+                className="text-blue-600 text-sm">
+                Modifica
+              </button>
+              <button
+                onClick={() => onDelete(match.id)}
+                className="text-red-600 text-sm">
+                Elimina
+              </button>
+            </div>
           </li>
         ))}
       </ul>
     </div>
-  )
+  );
 }
 
-export default MatchList
+export default MatchList;

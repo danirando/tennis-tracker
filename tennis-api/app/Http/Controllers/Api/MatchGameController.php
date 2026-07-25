@@ -49,7 +49,7 @@ class MatchGameController extends Controller
 
         $match->update($validated);
 
-        return $match;
+        return $match->load(['playerOne', 'playerTwo', 'winner']);
     }
 
     public function destroy(string $id)
