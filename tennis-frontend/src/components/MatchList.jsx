@@ -22,6 +22,11 @@ function MatchList({ matches, onEdit, onDelete }) {
                 {match.tactical_notes}
               </div>
             )}
+            {match.court && (
+              <div className="text-sm text-gray-600">
+                Campo: {match.court.name}
+              </div>
+            )}
             <div className="flex gap-3 mt-2">
               <button
                 onClick={() => onEdit(match)}

@@ -10,7 +10,7 @@ class MatchGameController extends Controller
 {
     public function index()
     {
-        return MatchGame::with(['playerOne', 'playerTwo', 'winner'])->get();
+        return MatchGame::with(['playerOne', 'playerTwo', 'winner','court'])->get();
     }
 
     public function store(Request $request)
@@ -22,16 +22,17 @@ class MatchGameController extends Controller
             'score' => 'nullable|string|max:255',
             'winner_id' => 'nullable|exists:players,id',
             'tactical_notes' => 'nullable|string',
+            'court_id' => 'nullable|exists:courts,id'
         ]);
 
         $match = MatchGame::create($validated);
 
-        return $match->load(['playerOne', 'playerTwo', 'winner']);
+        return $match->load(['playerOne', 'playerTwo', 'winner', 'court']);
     }
 
     public function show(string $id)
     {
-        return MatchGame::with(['playerOne', 'playerTwo', 'winner'])->findOrFail($id);
+        return MatchGame::with(['playerOne', 'playerTwo', 'winner', 'court'])->findOrFail($id);
     }
 
     public function update(Request $request, string $id)
@@ -45,11 +46,12 @@ class MatchGameController extends Controller
             'score' => 'nullable|string|max:255',
             'winner_id' => 'nullable|exists:players,id',
             'tactical_notes' => 'nullable|string',
+            'court_id' => 'nullable|exists:courts,id'
         ]);
 
         $match->update($validated);
 
-        return $match->load(['playerOne', 'playerTwo', 'winner']);
+        return $match->load(['playerOne', 'playerTwo', 'winner', 'court']);
     }
 
     public function destroy(string $id)

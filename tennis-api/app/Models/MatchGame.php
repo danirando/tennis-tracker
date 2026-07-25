@@ -13,6 +13,7 @@ class MatchGame extends Model
     'score',
     'winner_id',
     'tactical_notes',
+    'court_id',
     ];
     public function playerOne()
     {
@@ -27,5 +28,10 @@ class MatchGame extends Model
     public function winner()
     {
         return $this->belongsTo(Player::class, 'winner_id');
+    }
+
+    public function court()
+    {
+        return $this->belongsTo(Court::class);
     }
 }

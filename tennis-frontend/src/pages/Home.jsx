@@ -9,6 +9,13 @@ function Home() {
   const [isAddPlayerOpen, setIsAddPlayerOpen] = useState(false);
   const [isNewMatchOpen, setIsNewMatchOpen] = useState(false);
   const [matches, setMatches] = useState([]);
+  const [courts, setCourts] = useState([]);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/courts")
+      .then((res) => res.json())
+      .then(setCourts);
+  }, []);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/match-games")
@@ -32,10 +39,10 @@ function Home() {
       .sort((a, b) => b.wins - a.wins);
   }
 
-  function handleMatchCreated() {
+  function handleMatchCreated(newMatch) {
+    setMatches((prevMatches) => [newMatch, ...prevMatches]);
     setIsNewMatchOpen(false);
   }
-
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/players")
       .then((response) => response.json())
@@ -114,6 +121,9 @@ function Home() {
         <Link to="/matches" className="bg-gray-200 px-4 py-2 rounded">
           Storico partite
         </Link>
+        <Link to="/courts" className="text-sm text-gray-600 underline">
+          Gestisci campi
+        </Link>
       </div>
 
       <Modal isOpen={isAddPlayerOpen} onClose={() => setIsAddPlayerOpen(false)}>
@@ -121,7 +131,11 @@ function Home() {
       </Modal>
 
       <Modal isOpen={isNewMatchOpen} onClose={() => setIsNewMatchOpen(false)}>
-        <NewMatchForm players={players} onMatchCreated={handleMatchCreated} />
+        <NewMatchForm
+          players={players}
+          courts={courts}
+          onMatchCreated={handleMatchCreated}
+        />
       </Modal>
     </div>
   );

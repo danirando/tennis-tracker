@@ -3,6 +3,7 @@ import ScorePicker from "./ScorePicker";
 
 function NewMatchForm({
   players,
+  courts,
   onMatchCreated,
   editingMatch,
   onMatchUpdated,
@@ -13,6 +14,7 @@ function NewMatchForm({
   const [score, setScore] = useState("");
   const [tacticalNotes, setTacticalNotes] = useState("");
   const [error, setError] = useState(null);
+  const [courtId, setCourtId] = useState("");
 
   useEffect(() => {
     if (editingMatch) {
@@ -21,6 +23,7 @@ function NewMatchForm({
       setMatchDate(editingMatch.match_date);
       setScore(editingMatch.score || "");
       setTacticalNotes(editingMatch.tactical_notes || "");
+      setCourtId(editingMatch.court_id || "");
     }
   }, [editingMatch]);
 
@@ -64,6 +67,7 @@ function NewMatchForm({
         score: score || null,
         winner_id: calculateWinner(score, playerOneId, playerTwoId),
         tactical_notes: tacticalNotes || null,
+        court_id: courtId || null,
       }),
     })
       .then((response) => {
@@ -82,6 +86,7 @@ function NewMatchForm({
         setMatchDate("");
         setScore("");
         setTacticalNotes("");
+        setCourtId("");
       })
       .catch((err) => setError(err.message));
   }
@@ -163,6 +168,21 @@ function NewMatchForm({
           required
           className="border rounded p-1 w-full"
         />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium">Campo</label>
+        <select
+          value={courtId}
+          onChange={(e) => setCourtId(e.target.value)}
+          className="border rounded p-1 w-full">
+          <option value="">-- Nessuno --</option>
+          {courts.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>

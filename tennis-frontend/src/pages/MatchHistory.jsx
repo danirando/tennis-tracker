@@ -10,6 +10,13 @@ function MatchHistory() {
   const [editingMatch, setEditingMatch] = useState(null);
   const [deletingMatchId, setDeletingMatchId] = useState(null);
   const [filterPlayerId, setFilterPlayerId] = useState("");
+  const [courts, setCourts] = useState([]);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/courts")
+      .then((res) => res.json())
+      .then(setCourts);
+  }, []);
 
   const visibleMatches = matches
     .filter((m) =>
@@ -71,6 +78,7 @@ function MatchHistory() {
         onClose={() => setEditingMatch(null)}>
         <NewMatchForm
           players={players}
+          courts={courts}
           editingMatch={editingMatch}
           onMatchUpdated={handleMatchUpdated}
         />
