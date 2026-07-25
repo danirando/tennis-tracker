@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import MatchList from "../components/MatchList";
 import NewMatchForm from "../components/NewMatchForm";
 import Modal from "../components/Modal";
+import { ArrowLeft } from "lucide-react";
 
 function MatchHistory() {
   const [matches, setMatches] = useState([]);
@@ -53,20 +54,27 @@ function MatchHistory() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-4">
-      <Link to="/" className="text-blue-600 text-sm">
-        ← Home
-      </Link>
-      <select
-        value={filterPlayerId}
-        onChange={(e) => setFilterPlayerId(e.target.value)}
-        className="border rounded p-1">
-        <option value="">Tutti i giocatori</option>
-        {players.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
+      <div className="flex items-center justify-between mb-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 text-sm font-medium"
+          style={{ color: "var(--color-primary)" }}>
+          <ArrowLeft size={16} />
+          Home
+        </Link>
+
+        <select
+          value={filterPlayerId}
+          onChange={(e) => setFilterPlayerId(e.target.value)}
+          className="border border-gray-300 rounded-lg p-2 text-sm">
+          <option value="">Tutti i giocatori</option>
+          {players.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
       <MatchList
         matches={visibleMatches}
         onEdit={setEditingMatch}

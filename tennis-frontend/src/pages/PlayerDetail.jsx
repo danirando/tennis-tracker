@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Modal from "../components/Modal";
+import { ArrowLeft } from "lucide-react";
 
 function PlayerDetail() {
   const { id } = useParams();
@@ -106,8 +107,12 @@ function PlayerDetail() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
-      <Link to="/" className="text-blue-600 text-sm">
-        ← Home
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm font-medium mb-2"
+        style={{ color: "var(--color-primary)" }}>
+        <ArrowLeft size={16} />
+        Home
       </Link>
 
       {error && <div className="text-red-600 text-sm">{error}</div>}
@@ -116,15 +121,20 @@ function PlayerDetail() {
         <img
           src={player.photo_url}
           alt={player.name}
-          className="w-24 h-24 rounded-full object-cover"
+          className="w-24 h-24 rounded-full object-cover shadow-sm"
+          style={{ border: "3px solid var(--color-primary)" }}
         />
       ) : (
-        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-2xl">
+        <div
+          className="w-24 h-24 rounded-full flex items-center justify-center text-white text-2xl font-semibold shadow-sm"
+          style={{ backgroundColor: "var(--color-primary)" }}>
           {player.name.charAt(0)}
         </div>
       )}
 
-      <form onSubmit={handleUpdate} className="space-y-3 border rounded p-4">
+      <form
+        onSubmit={handleUpdate}
+        className="space-y-3 bg-white rounded-xl shadow-sm p-4">
         <div>
           <label className="block text-sm font-medium">Nome</label>
           <input
@@ -132,7 +142,7 @@ function PlayerDetail() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="border rounded p-1 w-full"
+            className="border border-gray-300 rounded-lg p-2 w-full"
           />
         </div>
         <div>
@@ -145,7 +155,8 @@ function PlayerDetail() {
         </div>
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded">
+          className="text-white px-4 py-2 rounded-xl font-medium"
+          style={{ backgroundColor: "var(--color-primary)" }}>
           Salva modifiche
         </button>
       </form>
@@ -154,7 +165,7 @@ function PlayerDetail() {
         (() => {
           const stats = getStats();
           return (
-            <div className="border rounded p-4 space-y-2">
+            <div className="bg-white rounded-xl shadow-sm p-4 space-y-2">
               <h3 className="font-semibold">Statistiche</h3>
               <div className="text-sm">
                 Partite giocate: {stats.total} — Vinte: {stats.wins} — Perse:{" "}
@@ -184,9 +195,10 @@ function PlayerDetail() {
             {m.match_date}: {m.tactical_notes}
           </div>
         ))}
+
       <button
         onClick={() => setIsDeleteOpen(true)}
-        className="bg-red-600 text-white px-4 py-2 rounded">
+        className="bg-red-600 text-white px-4 py-2 rounded-xl font-medium">
         Elimina giocatore
       </button>
 
@@ -195,12 +207,12 @@ function PlayerDetail() {
         <div className="flex gap-3">
           <button
             onClick={confirmDelete}
-            className="bg-red-600 text-white px-4 py-2 rounded">
+            className="bg-red-600 text-white px-4 py-2 rounded-xl font-medium">
             Elimina
           </button>
           <button
             onClick={() => setIsDeleteOpen(false)}
-            className="bg-gray-200 px-4 py-2 rounded">
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-medium">
             Annulla
           </button>
         </div>

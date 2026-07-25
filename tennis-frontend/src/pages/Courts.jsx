@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Pencil, Trash2 } from "lucide-react";
 import Modal from "../components/Modal";
+import { ArrowLeft } from "lucide-react";
 
 function Courts() {
   const [courts, setCourts] = useState([]);
@@ -65,8 +67,12 @@ function Courts() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-4">
-      <Link to="/" className="text-blue-600 text-sm">
-        ← Home
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm font-medium mb-2"
+        style={{ color: "var(--color-primary)" }}>
+        <ArrowLeft size={16} />
+        Home
       </Link>
       <h2 className="text-xl font-semibold">Campi</h2>
 
@@ -76,18 +82,18 @@ function Courts() {
         {courts.map((c) => (
           <li
             key={c.id}
-            className="flex justify-between items-center border rounded p-2">
+            className="flex justify-between items-center bg-white rounded-xl shadow-sm p-3">
             <span>{c.name}</span>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <button
                 onClick={() => startEdit(c)}
-                className="text-blue-600 text-sm">
-                Modifica
+                className="text-sm flex items-center gap-1 text-gray-600">
+                <Pencil size={14} /> Modifica
               </button>
               <button
                 onClick={() => setDeletingCourtId(c.id)}
-                className="text-red-600 text-sm">
-                Elimina
+                className="text-sm flex items-center gap-1 text-red-600">
+                <Trash2 size={14} /> Elimina
               </button>
             </div>
           </li>
@@ -101,11 +107,12 @@ function Courts() {
           onChange={(e) => setName(e.target.value)}
           placeholder="Nome campo"
           required
-          className="border rounded p-1 flex-1"
+          className="border border-gray-300 rounded-lg p-2 flex-1"
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded">
+          className="text-white px-4 py-2 rounded-xl font-medium"
+          style={{ backgroundColor: "var(--color-primary)" }}>
           {editingCourt ? "Salva" : "Aggiungi"}
         </button>
         {editingCourt && (
@@ -115,7 +122,7 @@ function Courts() {
               setEditingCourt(null);
               setName("");
             }}
-            className="bg-gray-200 px-4 py-2 rounded">
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-medium">
             Annulla
           </button>
         )}
@@ -128,12 +135,12 @@ function Courts() {
         <div className="flex gap-3">
           <button
             onClick={confirmDelete}
-            className="bg-red-600 text-white px-4 py-2 rounded">
+            className="bg-red-600 text-white px-4 py-2 rounded-xl font-medium">
             Elimina
           </button>
           <button
             onClick={() => setDeletingCourtId(null)}
-            className="bg-gray-200 px-4 py-2 rounded">
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-medium">
             Annulla
           </button>
         </div>

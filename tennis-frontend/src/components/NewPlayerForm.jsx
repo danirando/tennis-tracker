@@ -38,7 +38,7 @@ function NewPlayerForm({ onPlayerCreated }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 border rounded p-4">
+    <form onSubmit={handleSubmit} className="space-y-3">
       <h2 className="text-xl font-semibold">Aggiungi giocatore</h2>
 
       {error && <div className="text-red-600 text-sm">{error}</div>}
@@ -50,7 +50,7 @@ function NewPlayerForm({ onPlayerCreated }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="border rounded p-1 w-full"
+          className="border border-gray-300 rounded-lg p-2 w-full"
         />
       </div>
 
@@ -66,7 +66,8 @@ function NewPlayerForm({ onPlayerCreated }) {
 
       <button
         type="submit"
-        className="bg-blue-600 text-white px-4 py-2 rounded">
+        className="text-white px-4 py-2 rounded-xl font-medium"
+        style={{ backgroundColor: "var(--color-primary)" }}>
         Aggiungi
       </button>
     </form>

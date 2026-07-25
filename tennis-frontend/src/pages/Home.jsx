@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Plus, Trophy, History, Settings } from "lucide-react";
 import Modal from "../components/Modal";
 import NewPlayerForm from "../components/NewPlayerForm";
 import NewMatchForm from "../components/NewMatchForm";
@@ -23,6 +24,12 @@ function Home() {
       .then(setMatches);
   }, []);
 
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/players")
+      .then((res) => res.json())
+      .then(setPlayers);
+  }, []);
+
   function getStandings() {
     return players
       .map((p) => {
@@ -40,23 +47,25 @@ function Home() {
   }
 
   function handleMatchCreated(newMatch) {
-    setMatches((prevMatches) => [newMatch, ...prevMatches]);
+    setMatches((prev) => [newMatch, ...prev]);
     setIsNewMatchOpen(false);
   }
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/players")
-      .then((response) => response.json())
-      .then((data) => setPlayers(data))
-      .catch((error) => console.error("Errore players:", error));
-  }, []);
 
   function handlePlayerCreated(newPlayer) {
-    setPlayers((prevPlayers) => [...prevPlayers, newPlayer]);
+    setPlayers((prev) => [...prev, newPlayer]);
     setIsAddPlayerOpen(false);
   }
 
+  const standings = getStandings();
+
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-8">
+      <h1
+        className="text-2xl font-bold"
+        style={{ color: "var(--color-primary-dark)" }}>
+        🎾 Tennis Tracker
+      </h1>
+
       <div className="flex gap-4 items-center">
         {players.map((player) => (
           <Link
@@ -67,10 +76,13 @@ function Home() {
               <img
                 src={player.photo_url}
                 alt={player.name}
-                className="w-16 h-16 rounded-full object-cover"
+                className="w-16 h-16 rounded-full object-cover shadow-sm"
+                style={{ border: "2px solid var(--color-primary)" }}
               />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center text-white font-semibold shadow-sm"
+                style={{ backgroundColor: "var(--color-primary)" }}>
                 {player.name.charAt(0)}
               </div>
             )}
@@ -81,15 +93,18 @@ function Home() {
         <button
           onClick={() => setIsAddPlayerOpen(true)}
           className="flex flex-col items-center text-sm">
-          <div className="w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center text-2xl text-gray-400">
-            +
+          <div className="w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center text-gray-400">
+            <Plus size={24} />
           </div>
           <span className="mt-1 invisible">+</span>
         </button>
       </div>
 
-      <div>
-        <h2 className="text-lg font-semibold mb-2">Classifica</h2>
+      <div className="bg-white rounded-xl shadow-sm p-4">
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+          <Trophy size={20} style={{ color: "var(--color-accent)" }} />
+          Classifica
+        </h2>
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className="text-left border-b">
@@ -100,29 +115,43 @@ function Home() {
             </tr>
           </thead>
           <tbody>
-            {getStandings().map((p) => (
-              <tr key={p.id} className="border-b">
-                <td className="py-1">{p.name}</td>
-                <td className="py-1 text-center">{p.wins}</td>
-                <td className="py-1 text-center">{p.losses}</td>
-                <td className="py-1 text-center">{p.draws}</td>
+            {standings.map((p, index) => (
+              <tr key={p.id} className="border-b last:border-0">
+                <td className="py-2 flex items-center gap-2">
+                  {index === 0 && "🏆"}
+                  {p.name}
+                </td>
+                <td className="py-2 text-center">{p.wins}</td>
+                <td className="py-2 text-center">{p.losses}</td>
+                <td className="py-2 text-center">{p.draws}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex gap-3 items-center">
         <button
           onClick={() => setIsNewMatchOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded">
+          className="text-white px-4 py-2 rounded-xl shadow-sm font-medium"
+          style={{ backgroundColor: "var(--color-primary)" }}>
           Nuova partita
         </button>
-        <Link to="/matches" className="bg-gray-200 px-4 py-2 rounded">
+        <Link
+          to="/matches"
+          className="px-4 py-2 rounded-xl border flex items-center gap-2 text-sm font-medium"
+          style={{
+            borderColor: "var(--color-primary)",
+            color: "var(--color-primary-dark)",
+          }}>
+          <History size={16} />
           Storico partite
         </Link>
-        <Link to="/courts" className="text-sm text-gray-600 underline">
-          Gestisci campi
+        <Link
+          to="/courts"
+          className="text-sm text-gray-500 flex items-center gap-1 ml-auto">
+          <Settings size={14} />
+          Campi
         </Link>
       </div>
 

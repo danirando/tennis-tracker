@@ -92,7 +92,7 @@ function NewMatchForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 border rounded p-4">
+    <form onSubmit={handleSubmit} className="space-y-3">
       <h2 className="text-xl font-semibold">
         {editingMatch ? "Modifica partita" : "Nuova partita"}
       </h2>
@@ -107,11 +107,12 @@ function NewMatchForm({
               type="button"
               key={p.id}
               onClick={() => setPlayerOneId(p.id)}
-              className={`flex flex-col items-center text-sm rounded p-1 ${
+              className="flex flex-col items-center text-sm rounded-lg p-1"
+              style={
                 String(playerOneId) === String(p.id)
-                  ? "ring-2 ring-blue-600"
-                  : ""
-              }`}>
+                  ? { boxShadow: "0 0 0 2px var(--color-primary)" }
+                  : {}
+              }>
               {p.photo_url ? (
                 <img
                   src={p.photo_url}
@@ -119,7 +120,9 @@ function NewMatchForm({
                   className="w-12 h-12 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-white"
+                  style={{ backgroundColor: "var(--color-primary)" }}>
                   {p.name.charAt(0)}
                 </div>
               )}
@@ -137,11 +140,12 @@ function NewMatchForm({
               type="button"
               key={p.id}
               onClick={() => setPlayerTwoId(p.id)}
-              className={`flex flex-col items-center text-sm rounded p-1 ${
+              className="flex flex-col items-center text-sm rounded-lg p-1"
+              style={
                 String(playerTwoId) === String(p.id)
-                  ? "ring-2 ring-blue-600"
-                  : ""
-              }`}>
+                  ? { boxShadow: "0 0 0 2px var(--color-primary)" }
+                  : {}
+              }>
               {p.photo_url ? (
                 <img
                   src={p.photo_url}
@@ -149,7 +153,9 @@ function NewMatchForm({
                   className="w-12 h-12 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-white"
+                  style={{ backgroundColor: "var(--color-primary)" }}>
                   {p.name.charAt(0)}
                 </div>
               )}
@@ -166,7 +172,7 @@ function NewMatchForm({
           value={matchDate}
           onChange={(e) => setMatchDate(e.target.value)}
           required
-          className="border rounded p-1 w-full"
+          className="border border-gray-300 rounded-lg p-2 w-full"
         />
       </div>
 
@@ -175,7 +181,7 @@ function NewMatchForm({
         <select
           value={courtId}
           onChange={(e) => setCourtId(e.target.value)}
-          className="border rounded p-1 w-full">
+          className="border border-gray-300 rounded-lg p-2 w-full">
           <option value="">-- Nessuno --</option>
           {courts.map((c) => (
             <option key={c.id} value={c.id}>
@@ -195,13 +201,14 @@ function NewMatchForm({
         <textarea
           value={tacticalNotes}
           onChange={(e) => setTacticalNotes(e.target.value)}
-          className="border rounded p-1 w-full"
+          className="border border-gray-300 rounded-lg p-2 w-full"
         />
       </div>
 
       <button
         type="submit"
-        className="bg-blue-600 text-white px-4 py-2 rounded">
+        className="text-white px-4 py-2 rounded-xl font-medium"
+        style={{ backgroundColor: "var(--color-primary)" }}>
         {editingMatch ? "Salva modifiche" : "Salva partita"}
       </button>
     </form>
