@@ -87,7 +87,7 @@ function Home() {
         🎾 Tennis Tracker
       </h1>
 
-      <div className="flex gap-4 items-center">
+      <div className="flex gap-4 items-center overflow-x-auto pb-2">
         {players.map((player) => (
           <Link
             key={player.id}
@@ -184,7 +184,7 @@ function Home() {
         </div>
       )}
 
-      <div className="flex gap-3 items-center">
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
         <button
           onClick={() => setIsNewMatchOpen(true)}
           className="text-white px-4 py-2 rounded-xl shadow-sm font-medium"

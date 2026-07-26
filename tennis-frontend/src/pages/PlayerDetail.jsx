@@ -13,6 +13,7 @@ function PlayerDetail() {
   const [error, setError] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [matches, setMatches] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/match-games")
@@ -64,6 +65,7 @@ function PlayerDetail() {
   function handleUpdate(event) {
     event.preventDefault();
     setError(null);
+    setIsSaving(true);
 
     const formData = new FormData();
     formData.append("_method", "PUT");
@@ -84,7 +86,8 @@ function PlayerDetail() {
         setPlayer(updated);
         setPhoto(null);
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setIsSaving(false));
   }
 
   function confirmDelete() {
@@ -167,9 +170,10 @@ function PlayerDetail() {
         </div>
         <button
           type="submit"
-          className="text-white px-4 py-2 rounded-xl font-medium"
+          disabled={isSaving}
+          className="text-white px-4 py-2 rounded-xl font-medium disabled:opacity-50"
           style={{ backgroundColor: "var(--color-primary)" }}>
-          Salva modifiche
+          {isSaving ? "Salvataggio..." : "Salva modifiche"}
         </button>
       </form>
 
