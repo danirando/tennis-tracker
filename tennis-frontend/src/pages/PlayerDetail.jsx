@@ -8,6 +8,7 @@ function PlayerDetail() {
   const navigate = useNavigate();
   const [player, setPlayer] = useState(null);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [photo, setPhoto] = useState(null);
   const [error, setError] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -25,6 +26,7 @@ function PlayerDetail() {
       .then((data) => {
         setPlayer(data);
         setName(data.name);
+        setEmail(data.email || "");
       });
   }, [id]);
 
@@ -66,6 +68,7 @@ function PlayerDetail() {
     const formData = new FormData();
     formData.append("_method", "PUT");
     formData.append("name", name);
+    formData.append("email", email);
     if (photo) formData.append("photo", photo);
 
     fetch(`http://127.0.0.1:8000/api/players/${id}`, {
@@ -142,6 +145,15 @@ function PlayerDetail() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
+            className="border border-gray-300 rounded-lg p-2 w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium">Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="border border-gray-300 rounded-lg p-2 w-full"
           />
         </div>

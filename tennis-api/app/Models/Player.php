@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Player extends Model
 {
-    protected $fillable = ['name', 'photo_path'];
+    protected $fillable = ['name', 'photo_path', 'email'];
     public function matchesAsPlayerOne()
     {
         return $this->hasMany(MatchGame::class, 'player_one_id');

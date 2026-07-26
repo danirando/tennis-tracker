@@ -4,12 +4,14 @@ function NewPlayerForm({ onPlayerCreated }) {
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState(null);
   const [error, setError] = useState(null);
+  const [email, setEmail] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
     setError(null);
 
     const formData = new FormData();
+    formData.append("email", email);
     formData.append("name", name);
     if (photo) {
       formData.append("photo", photo);
@@ -32,6 +34,7 @@ function NewPlayerForm({ onPlayerCreated }) {
         onPlayerCreated(newPlayer);
         setName("");
         setPhoto(null);
+        setEmail("");
         event.target.reset();
       })
       .catch((err) => setError(err.message));
@@ -50,6 +53,16 @@ function NewPlayerForm({ onPlayerCreated }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
+          className="border border-gray-300 rounded-lg p-2 w-full"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium">Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="border border-gray-300 rounded-lg p-2 w-full"
         />
       </div>

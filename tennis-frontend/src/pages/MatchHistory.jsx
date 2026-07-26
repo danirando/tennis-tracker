@@ -26,6 +26,7 @@ function MatchHistory() {
           m.player_two_id === Number(filterPlayerId)
         : true,
     )
+    .filter((m) => m.status !== "scheduled")
     .sort((a, b) => new Date(b.match_date) - new Date(a.match_date));
 
   function confirmDelete() {
@@ -99,12 +100,12 @@ function MatchHistory() {
         <div className="flex gap-3">
           <button
             onClick={confirmDelete}
-            className="bg-red-600 text-white px-4 py-2 rounded">
+            className="bg-red-600 text-white px-4 py-2 rounded-xl font-medium">
             Elimina
           </button>
           <button
             onClick={() => setDeletingMatchId(null)}
-            className="bg-gray-200 px-4 py-2 rounded">
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-medium">
             Annulla
           </button>
         </div>

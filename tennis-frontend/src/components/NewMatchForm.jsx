@@ -15,6 +15,9 @@ function NewMatchForm({
   const [tacticalNotes, setTacticalNotes] = useState("");
   const [error, setError] = useState(null);
   const [courtId, setCourtId] = useState("");
+  const [status, setStatus] = useState("played");
+  const [matchTime, setMatchTime] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (editingMatch) {
@@ -24,8 +27,20 @@ function NewMatchForm({
       setScore(editingMatch.score || "");
       setTacticalNotes(editingMatch.tactical_notes || "");
       setCourtId(editingMatch.court_id || "");
+      setStatus(editingMatch.status || "played");
+      setMatchTime(editingMatch.match_time || "");
     }
   }, [editingMatch]);
+
+  function handleDateChange(value) {
+    setMatchDate(value);
+    const today = new Date().toISOString().split("T")[0];
+    if (value > today) {
+      setStatus("scheduled");
+    } else {
+      setStatus("played");
+    }
+  }
 
   function calculateWinner(scoreString, p1Id, p2Id) {
     if (!scoreString) return null;
@@ -49,6 +64,8 @@ function NewMatchForm({
       return;
     }
 
+    setIsSubmitting(true);
+
     const isEditing = Boolean(editingMatch);
     const url = isEditing
       ? `http://127.0.0.1:8000/api/match-games/${editingMatch.id}`
@@ -64,10 +81,15 @@ function NewMatchForm({
         player_one_id: playerOneId,
         player_two_id: playerTwoId,
         match_date: matchDate,
-        score: score || null,
-        winner_id: calculateWinner(score, playerOneId, playerTwoId),
+        score: status === "scheduled" ? null : score || null,
+        winner_id:
+          status === "scheduled"
+            ? null
+            : calculateWinner(score, playerOneId, playerTwoId),
         tactical_notes: tacticalNotes || null,
         court_id: courtId || null,
+        status: status,
+        match_time: matchTime || null,
       }),
     })
       .then((response) => {
@@ -87,8 +109,11 @@ function NewMatchForm({
         setScore("");
         setTacticalNotes("");
         setCourtId("");
+        setStatus("played");
+        setMatchTime("");
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setIsSubmitting(false));
   }
 
   return (
@@ -170,11 +195,34 @@ function NewMatchForm({
         <input
           type="date"
           value={matchDate}
-          onChange={(e) => setMatchDate(e.target.value)}
+          onChange={(e) => handleDateChange(e.target.value)}
           required
           className="border border-gray-300 rounded-lg p-2 w-full"
         />
       </div>
+
+      <div>
+        <label className="block text-sm font-medium">Stato</label>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="border border-gray-300 rounded-lg p-2 w-full">
+          <option value="played">Già giocata</option>
+          <option value="scheduled">Programmata</option>
+        </select>
+      </div>
+
+      {status === "scheduled" && (
+        <div>
+          <label className="block text-sm font-medium">Orario</label>
+          <input
+            type="time"
+            value={matchTime}
+            onChange={(e) => setMatchTime(e.target.value)}
+            className="border border-gray-300 rounded-lg p-2 w-full"
+          />
+        </div>
+      )}
 
       <div>
         <label className="block text-sm font-medium">Campo</label>
@@ -191,10 +239,12 @@ function NewMatchForm({
         </select>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium mb-1">Punteggio</label>
-        <ScorePicker value={score} onChange={setScore} />
-      </div>
+      {status !== "scheduled" && (
+        <div>
+          <label className="block text-sm font-medium mb-1">Punteggio</label>
+          <ScorePicker value={score} onChange={setScore} />
+        </div>
+      )}
 
       <div>
         <label className="block text-sm font-medium">Note tattiche</label>
@@ -207,9 +257,14 @@ function NewMatchForm({
 
       <button
         type="submit"
-        className="text-white px-4 py-2 rounded-xl font-medium"
+        disabled={isSubmitting}
+        className="text-white px-4 py-2 rounded-xl font-medium disabled:opacity-50"
         style={{ backgroundColor: "var(--color-primary)" }}>
-        {editingMatch ? "Salva modifiche" : "Salva partita"}
+        {isSubmitting
+          ? "Salvataggio..."
+          : editingMatch
+            ? "Salva modifiche"
+            : "Salva partita"}
       </button>
     </form>
   );

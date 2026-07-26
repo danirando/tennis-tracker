@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Models\MatchGame;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Mail\MatchScheduledMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class MatchGameController extends Controller
 {
     public function index()
     {
-        return MatchGame::with(['playerOne', 'playerTwo', 'winner','court'])->get();
+        return MatchGame::with(['playerOne', 'playerTwo', 'winner', 'court'])->get();
     }
 
     public function store(Request $request)
@@ -22,10 +25,26 @@ class MatchGameController extends Controller
             'score' => 'nullable|string|max:255',
             'winner_id' => 'nullable|exists:players,id',
             'tactical_notes' => 'nullable|string',
-            'court_id' => 'nullable|exists:courts,id'
+            'court_id' => 'nullable|exists:courts,id',
+            'status' => 'nullable|string|in:scheduled,played',
+            'match_time' => 'nullable',
         ]);
 
         $match = MatchGame::create($validated);
+
+        if ($match->status === 'scheduled') {
+            $match->load(['playerOne', 'playerTwo', 'court']);
+            try {
+                if ($match->playerOne->email) {
+                    Mail::to($match->playerOne->email)->send(new MatchScheduledMail($match));
+                }
+                if ($match->playerTwo->email) {
+                    Mail::to($match->playerTwo->email)->send(new MatchScheduledMail($match));
+                }
+            } catch (\Exception $e) {
+                Log::error('Errore invio email partita: ' . $e->getMessage());
+            }
+        }
 
         return $match->load(['playerOne', 'playerTwo', 'winner', 'court']);
     }
@@ -46,7 +65,9 @@ class MatchGameController extends Controller
             'score' => 'nullable|string|max:255',
             'winner_id' => 'nullable|exists:players,id',
             'tactical_notes' => 'nullable|string',
-            'court_id' => 'nullable|exists:courts,id'
+            'court_id' => 'nullable|exists:courts,id',
+            'status' => 'nullable|string|in:scheduled,played',
+            'match_time' => 'nullable',
         ]);
 
         $match->update($validated);

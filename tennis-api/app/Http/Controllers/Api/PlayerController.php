@@ -22,8 +22,9 @@ class PlayerController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
+         'name' => 'required|string|max:255',
+         'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
+         'email' => 'nullable|email',
         ]);
 
         $photoPath = null;
@@ -34,6 +35,7 @@ class PlayerController extends Controller
         return Player::create([
             'name' => $validated['name'],
             'photo_path' => $photoPath,
+            'email' => $validated['email'] ?? null,
         ]);
     }
     /**
@@ -49,9 +51,10 @@ class PlayerController extends Controller
         $player = Player::findOrFail($id);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
-        ]);
+    'name' => 'required|string|max:255',
+    'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
+    'email' => 'nullable|email',
+]);
 
         $photoPath = $player->photo_path;
         if ($request->hasFile('photo')) {
@@ -61,6 +64,7 @@ class PlayerController extends Controller
         $player->update([
             'name' => $validated['name'],
             'photo_path' => $photoPath,
+            'email' => $validated['email'] ?? $player->email,
         ]);
 
         return $player;

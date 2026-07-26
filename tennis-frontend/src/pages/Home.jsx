@@ -4,6 +4,7 @@ import { Plus, Trophy, History, Settings } from "lucide-react";
 import Modal from "../components/Modal";
 import NewPlayerForm from "../components/NewPlayerForm";
 import NewMatchForm from "../components/NewMatchForm";
+import { Pencil, Trash2 } from "lucide-react";
 
 function Home() {
   const [players, setPlayers] = useState([]);
@@ -11,6 +12,9 @@ function Home() {
   const [isNewMatchOpen, setIsNewMatchOpen] = useState(false);
   const [matches, setMatches] = useState([]);
   const [courts, setCourts] = useState([]);
+  const [editingScheduledMatch, setEditingScheduledMatch] = useState(null);
+  const [deletingScheduledMatchId, setDeletingScheduledMatchId] =
+    useState(null);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/courts")
@@ -54,6 +58,23 @@ function Home() {
   function handlePlayerCreated(newPlayer) {
     setPlayers((prev) => [...prev, newPlayer]);
     setIsAddPlayerOpen(false);
+  }
+
+  function handleScheduledMatchUpdated(updated) {
+    setMatches((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+    setEditingScheduledMatch(null);
+  }
+
+  function confirmDeleteScheduled() {
+    fetch(`http://127.0.0.1:8000/api/match-games/${deletingScheduledMatchId}`, {
+      method: "DELETE",
+      headers: { Accept: "application/json" },
+    }).then(() => {
+      setMatches((prev) =>
+        prev.filter((m) => m.id !== deletingScheduledMatchId),
+      );
+      setDeletingScheduledMatchId(null);
+    });
   }
 
   const standings = getStandings();
@@ -130,6 +151,39 @@ function Home() {
         </table>
       </div>
 
+      {matches.filter((m) => m.status === "scheduled").length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm p-4">
+          <h2 className="text-lg font-semibold mb-3">Partite in programma</h2>
+          <ul className="space-y-2">
+            {matches
+              .filter((m) => m.status === "scheduled")
+              .map((m) => (
+                <li
+                  key={m.id}
+                  className="text-sm border-b last:border-0 pb-2 flex items-center justify-between">
+                  <div>
+                    {m.player_one.name} vs {m.player_two.name} — {m.match_date}{" "}
+                    {m.match_time}
+                    {m.court && ` — ${m.court.name}`}
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setEditingScheduledMatch(m)}
+                      className="text-gray-500">
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => setDeletingScheduledMatchId(m.id)}
+                      className="text-red-600">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
+
       <div className="flex gap-3 items-center">
         <button
           onClick={() => setIsNewMatchOpen(true)}
@@ -165,6 +219,35 @@ function Home() {
           courts={courts}
           onMatchCreated={handleMatchCreated}
         />
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(editingScheduledMatch)}
+        onClose={() => setEditingScheduledMatch(null)}>
+        <NewMatchForm
+          players={players}
+          courts={courts}
+          editingMatch={editingScheduledMatch}
+          onMatchUpdated={handleScheduledMatchUpdated}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(deletingScheduledMatchId)}
+        onClose={() => setDeletingScheduledMatchId(null)}>
+        <p className="mb-4">Eliminare questa partita programmata?</p>
+        <div className="flex gap-3">
+          <button
+            onClick={confirmDeleteScheduled}
+            className="bg-red-600 text-white px-4 py-2 rounded-xl font-medium">
+            Elimina
+          </button>
+          <button
+            onClick={() => setDeletingScheduledMatchId(null)}
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-medium">
+            Annulla
+          </button>
+        </div>
       </Modal>
     </div>
   );
