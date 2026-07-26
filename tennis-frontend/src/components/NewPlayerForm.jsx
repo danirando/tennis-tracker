@@ -55,6 +55,9 @@ function NewPlayerForm({ onPlayerCreated }) {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.target.blur();
+          }}
           required
           className="border border-gray-300 rounded-lg p-2 w-full"
         />
@@ -83,6 +86,8 @@ function NewPlayerForm({ onPlayerCreated }) {
       <button
         type="submit"
         disabled={isSubmitting}
+        onMouseDown={() => document.activeElement?.blur()}
+        onTouchStart={() => document.activeElement?.blur()}
         className="text-white px-4 py-2 rounded-xl font-medium disabled:opacity-50"
         style={{ backgroundColor: "var(--color-primary)" }}>
         {isSubmitting ? "Salvataggio..." : "Aggiungi"}
