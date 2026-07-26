@@ -10,6 +10,7 @@ function Courts() {
   const [editingCourt, setEditingCourt] = useState(null);
   const [deletingCourtId, setDeletingCourtId] = useState(null);
   const [error, setError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/courts")
@@ -20,6 +21,7 @@ function Courts() {
   function handleSubmit(event) {
     event.preventDefault();
     setError(null);
+    setIsSubmitting(true);
 
     const isEditing = Boolean(editingCourt);
     const url = isEditing
@@ -47,7 +49,8 @@ function Courts() {
         setName("");
         setEditingCourt(null);
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setIsSubmitting(false));
   }
 
   function confirmDelete() {
@@ -111,9 +114,10 @@ function Courts() {
         />
         <button
           type="submit"
-          className="text-white px-4 py-2 rounded-xl font-medium"
+          disabled={isSubmitting}
+          className="text-white px-4 py-2 rounded-xl font-medium disabled:opacity-50"
           style={{ backgroundColor: "var(--color-primary)" }}>
-          {editingCourt ? "Salva" : "Aggiungi"}
+          {isSubmitting ? "..." : editingCourt ? "Salva" : "Aggiungi"}
         </button>
         {editingCourt && (
           <button

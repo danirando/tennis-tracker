@@ -71,23 +71,25 @@ function ScorePicker({ value, onChange }) {
           (p) => p[1],
         );
         return (
-          <div key={index} className="flex items-center gap-2">
+          <div
+            key={index}
+            className="grid grid-cols-[auto_auto_auto_auto_auto] gap-2 items-center">
             <span className="text-sm">Set {index + 1}</span>
             <select
               value={set.p1}
               onChange={(e) => updateSet(index, "p1", e.target.value)}
-              className="border rounded p-1">
+              className="border rounded px-2 py-1 text-sm w-16">
               {P1_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
             </select>
-            <span>-</span>
+            <span className="text-sm">-</span>
             <select
               value={set.p2}
               onChange={(e) => updateSet(index, "p2", e.target.value)}
-              className="border rounded p-1">
+              className="border rounded px-2 py-1 text-sm w-16">
               {validP2.map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -97,21 +99,16 @@ function ScorePicker({ value, onChange }) {
             <button
               type="button"
               onClick={() => removeSet(index)}
-              className="text-red-600 text-sm">
+              className="text-red-600 text-sm justify-self-start">
               rimuovi
             </button>
           </div>
         );
       })}
 
-      {sets.length < 3 && (
-        <button
-          type="button"
-          onClick={addSet}
-          className="text-blue-600 text-sm">
-          + Aggiungi set
-        </button>
-      )}
+      <button type="button" onClick={addSet} className="text-blue-600 text-sm">
+        + Aggiungi set
+      </button>
     </div>
   );
 }

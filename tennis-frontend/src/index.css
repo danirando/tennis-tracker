@@ -12,3 +12,22 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text);
 }
+
+/* Nasconde le scrollbar visivamente ovunque, mantenendo lo scroll funzionante */
+* {
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE/Edge */
+}
+
+*::-webkit-scrollbar {
+    display: none;
+    /* Chrome/Safari */
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}

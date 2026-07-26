@@ -126,13 +126,13 @@ function NewMatchForm({
 
       <div>
         <label className="block text-sm font-medium mb-1">Giocatore 1</label>
-        <div className="flex gap-3">
+        <div className="flex gap-3 overflow-x-auto p-1">
           {players.map((p) => (
             <button
               type="button"
               key={p.id}
               onClick={() => setPlayerOneId(p.id)}
-              className="flex flex-col items-center text-sm rounded-lg p-1"
+              className="flex flex-col items-center text-sm rounded-lg p-1 flex-shrink-0"
               style={
                 String(playerOneId) === String(p.id)
                   ? { boxShadow: "0 0 0 2px var(--color-primary)" }
@@ -159,13 +159,13 @@ function NewMatchForm({
 
       <div>
         <label className="block text-sm font-medium mb-1">Giocatore 2</label>
-        <div className="flex gap-3">
+        <div className="flex gap-3 overflow-x-auto p-1">
           {players.map((p) => (
             <button
               type="button"
               key={p.id}
               onClick={() => setPlayerTwoId(p.id)}
-              className="flex flex-col items-center text-sm rounded-lg p-1"
+              className="flex flex-col items-center text-sm rounded-lg p-1 flex-shrink-0"
               style={
                 String(playerTwoId) === String(p.id)
                   ? { boxShadow: "0 0 0 2px var(--color-primary)" }

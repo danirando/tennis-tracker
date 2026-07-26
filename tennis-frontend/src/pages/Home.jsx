@@ -80,7 +80,7 @@ function Home() {
   const standings = getStandings();
 
   return (
-    <div className="max-w-2xl mx-auto p-6 space-y-8">
+    <div className="max-w-2xl mx-auto px-6 py-4 space-y-6">
       <h1
         className="text-2xl font-bold"
         style={{ color: "var(--color-primary-dark)" }}>
@@ -92,17 +92,17 @@ function Home() {
           <Link
             key={player.id}
             to={`/players/${player.id}`}
-            className="flex flex-col items-center text-sm">
+            className="flex flex-col items-center text-sm flex-shrink-0">
             {player.photo_url ? (
               <img
                 src={player.photo_url}
                 alt={player.name}
-                className="w-16 h-16 rounded-full object-cover shadow-sm"
+                className="w-16 h-16 rounded-full object-cover shadow-sm flex-shrink-0"
                 style={{ border: "2px solid var(--color-primary)" }}
               />
             ) : (
               <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white font-semibold shadow-sm"
+                className="w-16 h-16 rounded-full flex items-center justify-center text-white font-semibold shadow-sm flex-shrink-0"
                 style={{ backgroundColor: "var(--color-primary)" }}>
                 {player.name.charAt(0)}
               </div>
@@ -113,7 +113,7 @@ function Home() {
 
         <button
           onClick={() => setIsAddPlayerOpen(true)}
-          className="flex flex-col items-center text-sm">
+          className="flex flex-col items-center text-sm flex-shrink-0">
           <div className="w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center text-gray-400">
             <Plus size={24} />
           </div>

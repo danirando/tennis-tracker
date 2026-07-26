@@ -5,10 +5,12 @@ function NewPlayerForm({ onPlayerCreated }) {
   const [photo, setPhoto] = useState(null);
   const [error, setError] = useState(null);
   const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleSubmit(event) {
     event.preventDefault();
     setError(null);
+    setIsSubmitting(true);
 
     const formData = new FormData();
     formData.append("email", email);
@@ -37,7 +39,8 @@ function NewPlayerForm({ onPlayerCreated }) {
         setEmail("");
         event.target.reset();
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setIsSubmitting(false));
   }
 
   return (
@@ -79,9 +82,10 @@ function NewPlayerForm({ onPlayerCreated }) {
 
       <button
         type="submit"
-        className="text-white px-4 py-2 rounded-xl font-medium"
+        disabled={isSubmitting}
+        className="text-white px-4 py-2 rounded-xl font-medium disabled:opacity-50"
         style={{ backgroundColor: "var(--color-primary)" }}>
-        Aggiungi
+        {isSubmitting ? "Salvataggio..." : "Aggiungi"}
       </button>
     </form>
   );
