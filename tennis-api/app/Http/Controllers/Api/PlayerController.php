@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Models\Player;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Artisan;
 
 class PlayerController extends Controller
 {
@@ -21,6 +23,10 @@ class PlayerController extends Controller
      */
     public function store(Request $request)
     {
+        if (! is_link(public_path('storage')) && ! file_exists(public_path('storage'))) {
+            Artisan::call('storage:link');
+        }
+
         $validated = $request->validate([
          'name' => 'required|string|max:255',
          'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
@@ -50,6 +56,10 @@ class PlayerController extends Controller
     {
         $player = Player::findOrFail($id);
 
+        if (! is_link(public_path('storage')) && ! file_exists(public_path('storage'))) {
+            Artisan::call('storage:link');
+        }
+
         $validated = $request->validate([
     'name' => 'required|string|max:255',
     'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp,avif|max:5120',
@@ -58,6 +68,10 @@ class PlayerController extends Controller
 
         $photoPath = $player->photo_path;
         if ($request->hasFile('photo')) {
+            if ($player->photo_path && Storage::disk('public')->exists($player->photo_path)) {
+                Storage::disk('public')->delete($player->photo_path);
+            }
+
             $photoPath = $request->file('photo')->store('players', 'public');
         }
 
@@ -77,6 +91,10 @@ class PlayerController extends Controller
         $hasMatches = $player->matchesAsPlayerOne()->exists() || $player->matchesAsPlayerTwo()->exists();
         if ($hasMatches) {
             return response()->json(['message' => 'Impossibile eliminare: il giocatore ha partite registrate.'], 422);
+        }
+
+        if ($player->photo_path && Storage::disk('public')->exists($player->photo_path)) {
+            Storage::disk('public')->delete($player->photo_path);
         }
 
         $player->delete();

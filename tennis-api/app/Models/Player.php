@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Player extends Model
 {
     protected $fillable = ['name', 'photo_path', 'email'];
+
     public function matchesAsPlayerOne()
     {
         return $this->hasMany(MatchGame::class, 'player_one_id');
@@ -21,8 +22,12 @@ class Player extends Model
 
     public function getPhotoUrlAttribute()
     {
-        return $this->photo_path
-            ? asset('storage/' . $this->photo_path)
-            : null;
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        $path = ltrim($this->photo_path, '/');
+
+        return url('/storage/'.$path);
     }
 }
